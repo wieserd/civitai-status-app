@@ -1,0 +1,294 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CECA35AA23484FD69393F032 /* CivitaiStatusApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F766A07690094DFCAB6F75A7 /* CivitaiStatusApp.swift */; };
+		682A12AD32A444E188CA2170 /* StatusModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D707CBC2919849CFA51A1962 /* StatusModels.swift */; };
+		7F43DF64E0994D17943BB40D /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43273B1C67584425B754E581 /* NotificationManager.swift */; };
+		D68399AF33EE45CCA5687D77 /* StatusMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7828F7987E04F638817BF96 /* StatusMonitor.swift */; };
+		09902B31E29449029A950667 /* StatusBadgeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBE16BFDF34349C79A470D88 /* StatusBadgeView.swift */; };
+		D7FF701B59BF488CBD857A04 /* ComponentRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A5BD6D451AB4CDEA07BCF69 /* ComponentRowView.swift */; };
+		102AC2A7B6A84C6CA5BD88BB /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6847C4022A324EF68A9668EF /* DashboardView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		604B3A697283424EA0E288F3 /* CivitaiStatus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CivitaiStatus.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC06FD6DE21547C8B635E7D5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CB5E1B18C3374AE4B7011D25 /* CivitaiStatus.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CivitaiStatus.entitlements; sourceTree = "<group>"; };
+		F766A07690094DFCAB6F75A7 /* CivitaiStatusApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CivitaiStatusApp.swift; sourceTree = "<group>"; };
+		D707CBC2919849CFA51A1962 /* StatusModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusModels.swift; sourceTree = "<group>"; };
+		43273B1C67584425B754E581 /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationManager.swift; sourceTree = "<group>"; };
+		A7828F7987E04F638817BF96 /* StatusMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusMonitor.swift; sourceTree = "<group>"; };
+		CBE16BFDF34349C79A470D88 /* StatusBadgeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusBadgeView.swift; sourceTree = "<group>"; };
+		0A5BD6D451AB4CDEA07BCF69 /* ComponentRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentRowView.swift; sourceTree = "<group>"; };
+		6847C4022A324EF68A9668EF /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		220E59DDB44B416FBD4E5104 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F5A828F399C04AD6B056C25A = {
+			isa = PBXGroup;
+			children = (
+				65FFAFD7C95F40709DABDB1B /* CivitaiStatus */,
+				8E402BF8E3F443DFAD163405 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8E402BF8E3F443DFAD163405 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				604B3A697283424EA0E288F3 /* CivitaiStatus.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		65FFAFD7C95F40709DABDB1B /* CivitaiStatus */ = {
+			isa = PBXGroup;
+			children = (
+				F766A07690094DFCAB6F75A7 /* CivitaiStatusApp.swift */,
+				6F4FF406D88342A4908F9AD6 /* Models */,
+				30B21923B5CA49F5B2F4CE42 /* Services */,
+				080F7288AFF54A9A8A09C6D3 /* Views */,
+				DC06FD6DE21547C8B635E7D5 /* Info.plist */,
+				CB5E1B18C3374AE4B7011D25 /* CivitaiStatus.entitlements */,
+			);
+			path = CivitaiStatus;
+			sourceTree = "<group>";
+		};
+		6F4FF406D88342A4908F9AD6 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				D707CBC2919849CFA51A1962 /* StatusModels.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		30B21923B5CA49F5B2F4CE42 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				43273B1C67584425B754E581 /* NotificationManager.swift */,
+				A7828F7987E04F638817BF96 /* StatusMonitor.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		080F7288AFF54A9A8A09C6D3 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				CBE16BFDF34349C79A470D88 /* StatusBadgeView.swift */,
+				0A5BD6D451AB4CDEA07BCF69 /* ComponentRowView.swift */,
+				6847C4022A324EF68A9668EF /* DashboardView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		75D08858DEBC470EA7784B7A /* CivitaiStatus */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A9C8E798C49F498F900B52D1 /* Build configuration list for PBXNativeTarget "CivitaiStatus" */;
+			buildPhases = (
+				10CF649A6C92499D9473828A /* Sources */,
+				220E59DDB44B416FBD4E5104 /* Frameworks */,
+				46AB0732E0414C719539DEC2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CivitaiStatus;
+			productName = CivitaiStatus;
+			productReference = 604B3A697283424EA0E288F3 /* CivitaiStatus.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		1B2D9B52C8964A3CA2A15379 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					75D08858DEBC470EA7784B7A = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = C706AC9C30DD4A8AA970A990 /* Build configuration list for PBXProject "CivitaiStatus" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F5A828F399C04AD6B056C25A;
+			productRefGroup = 8E402BF8E3F443DFAD163405 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				75D08858DEBC470EA7784B7A /* CivitaiStatus */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		46AB0732E0414C719539DEC2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		10CF649A6C92499D9473828A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CECA35AA23484FD69393F032 /* CivitaiStatusApp.swift in Sources */,
+				682A12AD32A444E188CA2170 /* StatusModels.swift in Sources */,
+				7F43DF64E0994D17943BB40D /* NotificationManager.swift in Sources */,
+				D68399AF33EE45CCA5687D77 /* StatusMonitor.swift in Sources */,
+				09902B31E29449029A950667 /* StatusBadgeView.swift in Sources */,
+				D7FF701B59BF488CBD857A04 /* ComponentRowView.swift in Sources */,
+				102AC2A7B6A84C6CA5BD88BB /* DashboardView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		92FF9EF65596422CB50C8ADC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		B6E1EE8E1AB142CDA5C0A181 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		CC4F8EE04C52451B9FD6C581 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CivitaiStatus/CivitaiStatus.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CivitaiStatus/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.civitai.statusmonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C1DC3944105B47ED8271D50A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = CivitaiStatus/CivitaiStatus.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = CivitaiStatus/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.civitai.statusmonitor;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C706AC9C30DD4A8AA970A990 /* Build configuration list for PBXProject "CivitaiStatus" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				92FF9EF65596422CB50C8ADC /* Debug */,
+				B6E1EE8E1AB142CDA5C0A181 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A9C8E798C49F498F900B52D1 /* Build configuration list for PBXNativeTarget "CivitaiStatus" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC4F8EE04C52451B9FD6C581 /* Debug */,
+				C1DC3944105B47ED8271D50A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = 1B2D9B52C8964A3CA2A15379 /* Project object */;
+}
