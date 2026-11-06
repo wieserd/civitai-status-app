@@ -18,11 +18,11 @@ public final class SettingsWindowManager: NSObject, NSWindowDelegate {
             return
         }
 
-        let settingsView = SettingsView(monitor: monitor)
+        let settingsView = SettingsView(monitor: monitor, onBack: nil)
         let hostingController = NSHostingController(rootView: settingsView)
 
         let newWindow = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 500, height: 440),
+            contentRect: NSRect(x: 0, y: 0, width: 360, height: 460),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false

@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct DashboardView: View {
     @ObservedObject var monitor: StatusMonitor
+    @State private var showSettings = false
     @State private var showBaseModels = true
     @State private var showInfrastructure = true
 
@@ -10,6 +11,21 @@ public struct DashboardView: View {
     }
 
     public var body: some View {
+        Group {
+            if showSettings {
+                SettingsView(monitor: monitor, onBack: {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showSettings = false
+                    }
+                })
+            } else {
+                dashboardContent
+            }
+        }
+        .frame(width: 340)
+    }
+
+    private var dashboardContent: some View {
         VStack(spacing: 12) {
             // Header
             HStack {
@@ -192,13 +208,15 @@ public struct DashboardView: View {
                 Spacer()
 
                 Button(action: {
-                    SettingsWindowManager.shared.openSettings(monitor: monitor)
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showSettings = true
+                    }
                 }) {
                     Image(systemName: "gearshape")
                         .font(.system(size: 11))
                 }
                 .buttonStyle(.plain)
-                .help("Open Settings Window...")
+                .help("Settings")
 
                 Button(action: {
                     if let url = URL(string: "https://status.civitai.com/status/public") {
@@ -233,7 +251,6 @@ public struct DashboardView: View {
             }
         }
         .padding(14)
-        .frame(width: 340)
     }
 
     private func latencyColor(_ ms: Double) -> Color {

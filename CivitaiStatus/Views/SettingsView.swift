@@ -4,223 +4,429 @@ public struct SettingsView: View {
     @ObservedObject var monitor: StatusMonitor
     @ObservedObject private var loginManager = LaunchAtLoginManager.shared
 
+    var onBack: (() -> Void)?
+
+    @State private var selectedTab: SettingsTab = .general
     @State private var showApiKey = false
     @State private var showCookie = false
     @State private var testResult: String?
     @State private var isTesting = false
 
-    public init(monitor: StatusMonitor) {
-        self.monitor = monitor
+    public enum SettingsTab: String, CaseIterable, Identifiable {
+        case general = "General"
+        case api = "API & Cluster"
+        case diagnostics = "Diagnostics"
+        case about = "About"
+
+        public var id: String { rawValue }
+
+        public var icon: String {
+            switch self {
+            case .general: return "gearshape.fill"
+            case .api: return "key.fill"
+            case .diagnostics: return "terminal.fill"
+            case .about: return "info.circle.fill"
+            }
+        }
     }
 
     private let intervals: [(Double, String)] = [
         (60, "1 Minute"),
-        (120, "2 Minutes"),
-        (300, "5 Minutes (Recommended)"),
-        (600, "10 Minutes"),
+        (300, "5 Minutes (Default)"),
         (900, "15 Minutes"),
         (1800, "30 Minutes"),
         (3600, "1 Hour"),
         (7200, "2 Hours"),
-        (21600, "6 Hours"),
-        (43200, "12 Hours"),
+        (14400, "4 Hours"),
+        (28800, "8 Hours"),
         (86400, "24 Hours")
     ]
 
+    public init(monitor: StatusMonitor, onBack: (() -> Void)? = nil) {
+        self.monitor = monitor
+        self.onBack = onBack
+    }
+
     public var body: some View {
-        TabView {
-            generalTab
-                .tabItem {
-                    Label("General", systemImage: "gearshape")
-                }
-
-            apiTab
-                .tabItem {
-                    Label("Civitai API", systemImage: "key.fill")
-                }
-
-            diagnosticsTab
-                .tabItem {
-                    Label("Diagnostics", systemImage: "terminal.fill")
-                }
-
-            aboutTab
-                .tabItem {
-                    Label("About", systemImage: "info.circle")
-                }
-        }
-        .frame(width: 480, height: 400)
-        .padding(20)
-    }
-
-    // MARK: - General Tab
-    private var generalTab: some View {
-        Form {
-            Section {
-                Toggle("Launch at Login (Run on startup)", isOn: Binding(
-                    get: { loginManager.isEnabled },
-                    set: { loginManager.setEnabled($0) }
-                ))
-                .font(.system(size: 13, weight: .medium))
-
-                Text("Automatically launches CivitaiStatus in the macOS menu bar when your Mac starts.")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-            }
-
-            Divider()
-                .padding(.vertical, 6)
-
-            Section {
-                Picker("Update Frequency:", selection: Binding(
-                    get: { monitor.checkInterval },
-                    set: { monitor.updateInterval($0) }
-                )) {
-                    ForEach(intervals, id: \.0) { item in
-                        Text(item.1).tag(item.0)
-                    }
-                }
-                .font(.system(size: 13))
-
-                Text("Determines how often CivitaiStatus probes official monitors, generator DOM, and cluster workflows.")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-            }
-
-            Divider()
-                .padding(.vertical, 6)
-
-            Section {
-                Toggle("Enable System Notifications", isOn: $monitor.notificationsEnabled)
-                    .font(.system(size: 13, weight: .medium))
-
-                Text("Receive macOS notification banners when service degrades or when an outage recovers.")
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-            }
-        }
-        .padding()
-    }
-
-    // MARK: - API Tab
-    private var apiTab: some View {
-        Form {
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Civitai API Key")
-                        .font(.system(size: 13, weight: .medium))
-
-                    HStack {
-                        if showApiKey {
-                            TextField("Paste API key here", text: $monitor.apiKey)
-                                .textFieldStyle(.roundedBorder)
-                                .font(.system(size: 12, design: .monospaced))
-                        } else {
-                            SecureField("Paste API key here", text: $monitor.apiKey)
-                                .textFieldStyle(.roundedBorder)
-                                .font(.system(size: 12, design: .monospaced))
+        VStack(spacing: 12) {
+            // Header Bar
+            HStack(spacing: 8) {
+                if let onBack = onBack {
+                    Button(action: onBack) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 11, weight: .bold))
+                            Text("Dashboard")
+                                .font(.system(size: 11, weight: .semibold))
                         }
-
-                        Button(action: { showApiKey.toggle() }) {
-                            Image(systemName: showApiKey ? "eye.slash" : "eye")
-                                .font(.system(size: 12))
-                        }
-                        .buttonStyle(.plain)
+                        .foregroundColor(.accentColor)
                     }
-
-                    Text("Used to query the Orchestration API and monitor GPU worker queue health.")
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                    .buttonStyle(.plain)
                 }
-            }
 
-            Divider()
-                .padding(.vertical, 6)
-
-            Section {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Browser Session Cookie (Optional)")
-                        .font(.system(size: 13, weight: .medium))
-
-                    HStack {
-                        if showCookie {
-                            TextField("__Secure-civitai-token", text: $monitor.sessionCookie)
-                                .textFieldStyle(.roundedBorder)
-                                .font(.system(size: 12, design: .monospaced))
-                        } else {
-                            SecureField("__Secure-civitai-token", text: $monitor.sessionCookie)
-                                .textFieldStyle(.roundedBorder)
-                                .font(.system(size: 12, design: .monospaced))
-                        }
-
-                        Button(action: { showCookie.toggle() }) {
-                            Image(systemName: showCookie ? "eye.slash" : "eye")
-                                .font(.system(size: 12))
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    Text("Enables headless WebKit to authenticate past onboarding terms and mirror your exact session.")
-                        .font(.system(size: 11))
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            Divider()
-                .padding(.vertical, 6)
-
-            HStack {
-                Button(action: testConnection) {
-                    if isTesting {
-                        ProgressView().controlSize(.mini)
-                    } else {
-                        Text("Test Connection")
-                    }
-                }
-                .disabled(isTesting || monitor.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-                if let res = testResult {
-                    Text(res)
-                        .font(.system(size: 11))
-                        .foregroundColor(res.contains("Success") ? .green : .red)
-                }
-            }
-        }
-        .padding()
-    }
-
-    // MARK: - Diagnostics Tab
-    private var diagnosticsTab: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Live Probe Diagnostics Log")
-                    .font(.system(size: 12, weight: .bold))
+                Text("Settings")
+                    .font(.system(size: 15, weight: .bold))
 
                 Spacer()
 
-                Button("Copy Logs") {
+                if onBack != nil {
+                    Button(action: {
+                        SettingsWindowManager.shared.openSettings(monitor: monitor)
+                    }) {
+                        Image(systemName: "arrow.up.forward.app")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                    .help("Open in Separate Window")
+                }
+            }
+
+            // Custom Segmented Pill Tab Bar
+            HStack(spacing: 4) {
+                ForEach(SettingsTab.allCases) { tab in
+                    Button(action: {
+                        withAnimation(.easeInOut(duration: 0.18)) {
+                            selectedTab = tab
+                        }
+                    }) {
+                        HStack(spacing: 4) {
+                            Image(systemName: tab.icon)
+                                .font(.system(size: 10))
+                            Text(tab.rawValue)
+                                .font(.system(size: 10, weight: selectedTab == tab ? .bold : .medium))
+                        }
+                        .padding(.vertical, 5)
+                        .padding(.horizontal, 8)
+                        .background(
+                            RoundedRectangle(cornerRadius: 6)
+                                .fill(selectedTab == tab ? Color.accentColor.opacity(0.18) : Color.clear)
+                        )
+                        .foregroundColor(selectedTab == tab ? .accentColor : .secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(3)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+
+            // Content Cards
+            ScrollView(.vertical, showsIndicators: false) {
+                VStack(spacing: 10) {
+                    switch selectedTab {
+                    case .general:
+                        generalContent
+                    case .api:
+                        apiContent
+                    case .diagnostics:
+                        diagnosticsContent
+                    case .about:
+                        aboutContent
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+            .frame(maxHeight: 340)
+
+            Divider()
+
+            // Footer
+            HStack {
+                Text("CivitaiStatus v1.0")
+                    .font(.system(size: 9))
+                    .foregroundColor(.secondary)
+
+                Spacer()
+
+                Button("Done") {
+                    if let onBack = onBack {
+                        onBack()
+                    } else {
+                        NSApp.keyWindow?.close()
+                    }
+                }
+                .font(.system(size: 11))
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+            }
+        }
+        .padding(14)
+        .frame(width: 340)
+    }
+
+    // MARK: - General Tab
+    private var generalContent: some View {
+        VStack(spacing: 8) {
+            // Startup Card
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "power")
+                        .foregroundColor(.blue)
+                        .font(.system(size: 12))
+                    Text("STARTUP")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                }
+
+                Toggle(isOn: Binding(
+                    get: { loginManager.isEnabled },
+                    set: { loginManager.setEnabled($0) }
+                )) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Launch at Login")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Start CivitaiStatus automatically on login")
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.primary.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+            )
+
+            // Update Frequency Card
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "timer")
+                        .foregroundColor(.orange)
+                        .font(.system(size: 12))
+                    Text("AUTO-REFRESH INTERVAL")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                }
+
+                HStack {
+                    Text("Check every:")
+                        .font(.system(size: 11, weight: .medium))
+                    Spacer()
+                    Picker("", selection: Binding(
+                        get: { monitor.checkInterval },
+                        set: { monitor.updateInterval($0) }
+                    )) {
+                        ForEach(intervals, id: \.0) { item in
+                            Text(item.1).tag(item.0)
+                        }
+                    }
+                    .labelsHidden()
+                    .frame(width: 140)
+                }
+
+                Text("Controls how often background probes check Civitai and GPU cluster state.")
+                    .font(.system(size: 9))
+                    .foregroundColor(.secondary)
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.primary.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+            )
+
+            // Notifications Card
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "bell.badge.fill")
+                        .foregroundColor(.purple)
+                        .font(.system(size: 12))
+                    Text("NOTIFICATIONS")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                }
+
+                Toggle(isOn: $monitor.notificationsEnabled) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("System Alerts")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("Send macOS banner notifications when outages happen")
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.primary.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+            )
+        }
+    }
+
+    // MARK: - API Tab
+    private var apiContent: some View {
+        VStack(spacing: 8) {
+            // API Key Card
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "key.fill")
+                        .foregroundColor(.green)
+                        .font(.system(size: 12))
+                    Text("CIVITAI API KEY")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                    Button("Get Key ↗") {
+                        if let url = URL(string: "https://civitai.com/user/account#api-keys") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .font(.system(size: 9, weight: .semibold))
+                    .buttonStyle(.plain)
+                    .foregroundColor(.blue)
+                }
+
+                HStack {
+                    if showApiKey {
+                        TextField("Paste API key", text: $monitor.apiKey)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 11, design: .monospaced))
+                    } else {
+                        SecureField("Paste API key", text: $monitor.apiKey)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 11, design: .monospaced))
+                    }
+
+                    Button(action: { showApiKey.toggle() }) {
+                        Image(systemName: showApiKey ? "eye.slash" : "eye")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Text("Validates live workflow cluster errors directly via Orchestration API.")
+                    .font(.system(size: 9))
+                    .foregroundColor(.secondary)
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.primary.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+            )
+
+            // Cookie Card
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Image(systemName: "safari.fill")
+                        .foregroundColor(.blue)
+                        .font(.system(size: 12))
+                    Text("BROWSER SESSION COOKIE")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.secondary)
+                    Spacer()
+                }
+
+                HStack {
+                    if showCookie {
+                        TextField("__Secure-civitai-token", text: $monitor.sessionCookie)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 11, design: .monospaced))
+                    } else {
+                        SecureField("__Secure-civitai-token", text: $monitor.sessionCookie)
+                            .textFieldStyle(.roundedBorder)
+                            .font(.system(size: 11, design: .monospaced))
+                    }
+
+                    Button(action: { showCookie.toggle() }) {
+                        Image(systemName: showCookie ? "eye.slash" : "eye")
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                Text("Optional. Injected into background WebKit to bypass onboarding modals.")
+                    .font(.system(size: 9))
+                    .foregroundColor(.secondary)
+            }
+            .padding(10)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Color.primary.opacity(0.04))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+            )
+
+            // Test Connection
+            HStack {
+                Button(action: testConnection) {
+                    HStack(spacing: 5) {
+                        if isTesting {
+                            ProgressView().controlSize(.mini)
+                        } else {
+                            Image(systemName: "bolt.horizontal.fill")
+                        }
+                        Text("Test Connection")
+                    }
+                    .font(.system(size: 10, weight: .semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+                .disabled(isTesting || monitor.apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+
+                Spacer()
+
+                if let res = testResult {
+                    Text(res)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(res.contains("Valid") ? .green : .red)
+                }
+            }
+            .padding(.horizontal, 4)
+        }
+    }
+
+    // MARK: - Diagnostics Tab
+    private var diagnosticsContent: some View {
+        VStack(spacing: 8) {
+            HStack {
+                HStack(spacing: 4) {
+                    Circle().fill(Color.green).frame(width: 6, height: 6)
+                    Text("LIVE ENGINE LOGS")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.secondary)
+                }
+
+                Spacer()
+
+                Button("Copy") {
                     let text = monitor.debugLogs.joined(separator: "\n")
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(text, forType: .string)
                 }
-                .controlSize(.small)
+                .font(.system(size: 9))
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
 
                 Button("Clear") {
                     monitor.debugLogs.removeAll()
                 }
-                .controlSize(.small)
+                .font(.system(size: 9))
+                .buttonStyle(.bordered)
+                .controlSize(.mini)
             }
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     if monitor.debugLogs.isEmpty {
-                        Text("No logs recorded yet. Trigger a refresh to inspect.")
-                            .font(.system(size: 10, design: .monospaced))
+                        Text("No logs yet. Click Refresh to run probes.")
+                            .font(.system(size: 9, design: .monospaced))
                             .foregroundColor(.secondary)
                     } else {
                         ForEach(monitor.debugLogs, id: \.self) { line in
                             Text(line)
-                                .font(.system(size: 10, design: .monospaced))
+                                .font(.system(size: 9, design: .monospaced))
                                 .foregroundColor(.primary.opacity(0.85))
                         }
                     }
@@ -228,72 +434,81 @@ public struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(8)
-            .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.05)))
+            .frame(height: 140)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(Color.black.opacity(0.25))
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.primary.opacity(0.08), lineWidth: 1))
+            )
 
             HStack {
-                Text("\(monitor.debugLogs.count) entries recorded")
-                    .font(.system(size: 10))
+                Text("\(monitor.debugLogs.count) entries")
+                    .font(.system(size: 9))
                     .foregroundColor(.secondary)
-
                 Spacer()
-
                 Button("Run Probes Now") {
                     monitor.performCheck()
                 }
-                .controlSize(.small)
+                .font(.system(size: 9))
+                .buttonStyle(.borderedProminent)
+                .controlSize(.mini)
             }
         }
-        .padding()
+        .padding(10)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color.primary.opacity(0.04))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+        )
     }
 
     // MARK: - About Tab
-    private var aboutTab: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "antenna.radiowaves.left.and.right.circle.fill")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 48, height: 48)
+    private var aboutContent: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "waveform.path.ecg.rectangle.fill")
+                .font(.system(size: 32))
                 .foregroundColor(.accentColor)
 
             Text("CivitaiStatus")
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 15, weight: .bold))
 
-            Text("Version 1.0.0 (Native macOS)")
-                .font(.system(size: 11))
-                .foregroundColor(.secondary)
-
-            Text("Real-time menu bar monitor for Civitai service health, Uptime Kuma monitors, and GPU generation cluster status.")
-                .font(.system(size: 12))
+            Text("Real-Time macOS Menu Bar Health & Cluster Monitor")
+                .font(.system(size: 10))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 30)
 
             Divider()
-                .frame(width: 250)
-                .padding(.vertical, 4)
+                .padding(.vertical, 2)
 
-            HStack(spacing: 16) {
-                Button("GitHub Repository") {
+            HStack(spacing: 10) {
+                Button("GitHub ↗") {
                     if let url = URL(string: "https://github.com/wieserd/civitai-status-app") {
                         NSWorkspace.shared.open(url)
                     }
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
 
-                Button("Civitai Status Page") {
+                Button("Status Page ↗") {
                     if let url = URL(string: "https://status.civitai.com/status/public") {
                         NSWorkspace.shared.open(url)
                     }
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
             }
-            .controlSize(.small)
 
-            Text("Licensed under GNU General Public License v3.0")
-                .font(.system(size: 10))
+            Text("Open source under GNU General Public License v3.0")
+                .font(.system(size: 9))
                 .foregroundColor(.secondary)
-                .padding(.top, 8)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
+        .padding(14)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 8)
+                .fill(Color.primary.opacity(0.04))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.06), lineWidth: 1))
+        )
     }
 
     private func testConnection() {
@@ -316,9 +531,9 @@ public struct SettingsView: View {
                 let (_, response) = try await URLSession.shared.data(for: req)
                 if let http = response as? HTTPURLResponse {
                     if http.statusCode == 200 {
-                        testResult = "✅ Success (Authenticated)"
+                        testResult = "✅ Key Valid: Connected"
                     } else if http.statusCode == 401 {
-                        testResult = "❌ Unauthorized (Invalid Key)"
+                        testResult = "❌ Unauthorized: Invalid Key"
                     } else {
                         testResult = "HTTP \(http.statusCode)"
                     }
