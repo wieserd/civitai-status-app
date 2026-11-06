@@ -2,10 +2,8 @@ import SwiftUI
 
 public struct DashboardView: View {
     @ObservedObject var monitor: StatusMonitor
-    @State private var showSettings = false
     @State private var showBaseModels = true
     @State private var showInfrastructure = true
-    @State private var showDiagnostics = false
 
     public init(monitor: StatusMonitor) {
         self.monitor = monitor
@@ -183,103 +181,6 @@ public struct DashboardView: View {
             .padding(10)
             .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.04)))
 
-            // Settings Toggle Area
-            if showSettings {
-                VStack(alignment: .leading, spacing: 10) {
-                    Divider()
-
-                    Toggle("Enable Notifications", isOn: $monitor.notificationsEnabled)
-                        .font(.system(size: 11, weight: .medium))
-
-                    HStack {
-                        Text("Check Frequency:")
-                            .font(.system(size: 11))
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        Picker("", selection: Binding(
-                            get: { monitor.checkInterval },
-                            set: { monitor.updateInterval($0) }
-                        )) {
-                            Text("1 min").tag(Double(60))
-                            Text("5 min").tag(Double(300))
-                            Text("15 min").tag(Double(900))
-                            Text("30 min").tag(Double(1800))
-                        }
-                        .labelsHidden()
-                        .frame(width: 90)
-                    }
-
-                    // API Key Field
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Civitai API Key:")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.secondary)
-
-                        SecureField("Paste API Key here", text: $monitor.apiKey)
-                            .textFieldStyle(.roundedBorder)
-                            .font(.system(size: 11))
-
-                        HStack {
-                            Text("Used to query Civitai Orchestration API.")
-                                .font(.system(size: 9))
-                                .foregroundColor(.secondary)
-                            Spacer()
-                            Button("Get Key ↗") {
-                                if let url = URL(string: "https://civitai.com/user/account#api-keys") {
-                                    NSWorkspace.shared.open(url)
-                                }
-                            }
-                            .font(.system(size: 9, weight: .semibold))
-                            .buttonStyle(.plain)
-                            .foregroundColor(.blue)
-                        }
-                    }
-
-                    // Optional Cookie
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Browser Cookie (Optional):")
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundColor(.secondary)
-
-                        SecureField("Paste __Secure-civitai-token here", text: $monitor.sessionCookie)
-                            .textFieldStyle(.roundedBorder)
-                            .font(.system(size: 11))
-
-                        Text("Civitai's web tRPC routes require this cookie to mirror your browser's exact generator view.")
-                            .font(.system(size: 9))
-                            .foregroundColor(.secondary)
-                    }
-
-                    // Diagnostics Box
-                    DisclosureGroup("Diagnostics & Live Log", isExpanded: $showDiagnostics) {
-                        ScrollView {
-                            VStack(alignment: .leading, spacing: 3) {
-                                if monitor.debugLogs.isEmpty {
-                                    Text("No logs yet. Click Refresh below.")
-                                        .font(.system(size: 9, design: .monospaced))
-                                        .foregroundColor(.secondary)
-                                } else {
-                                    ForEach(monitor.debugLogs, id: \.self) { log in
-                                        Text(log)
-                                            .font(.system(size: 9, design: .monospaced))
-                                            .foregroundColor(.secondary)
-                                    }
-                                }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .frame(height: 90)
-                        .padding(6)
-                        .background(Color.primary.opacity(0.04))
-                        .cornerRadius(6)
-                    }
-                    .font(.system(size: 11, weight: .medium))
-                }
-                .padding(.horizontal, 4)
-            }
-
-            Divider()
-
             // Footer / Actions
             HStack(spacing: 8) {
                 if let last = monitor.lastChecked {
@@ -290,12 +191,14 @@ public struct DashboardView: View {
 
                 Spacer()
 
-                Button(action: { showSettings.toggle() }) {
+                Button(action: {
+                    SettingsWindowManager.shared.openSettings(monitor: monitor)
+                }) {
                     Image(systemName: "gearshape")
                         .font(.system(size: 11))
                 }
                 .buttonStyle(.plain)
-                .help("Settings")
+                .help("Open Settings Window...")
 
                 Button(action: {
                     if let url = URL(string: "https://status.civitai.com/status/public") {
