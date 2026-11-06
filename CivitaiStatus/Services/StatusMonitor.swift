@@ -24,11 +24,11 @@ public final class StatusMonitor: ObservableObject {
         let minutes = (secondsRemaining % 3600) / 60
         let seconds = secondsRemaining % 60
         if hours > 0 {
-            return "refreshes in \(hours)h \(minutes)m"
+            return "\(hours)h \(minutes)m"
         } else if minutes > 0 {
-            return "refreshes in \(minutes)m \(seconds)s"
+            return "\(minutes)m \(seconds)s"
         } else {
-            return "refreshes in \(seconds)s"
+            return "\(seconds)s"
         }
     }
 
