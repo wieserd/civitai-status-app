@@ -14,7 +14,24 @@ public final class StatusMonitor: ObservableObject {
     @Published public var lastChecked: Date?
     @Published public var isChecking: Bool = false
     @Published public var debugLogs: [String] = []
-    
+    @Published public var secondsRemaining: Int = 300
+
+    public var formattedRemainingTime: String {
+        if isChecking {
+            return "refreshing..."
+        }
+        let hours = secondsRemaining / 3600
+        let minutes = (secondsRemaining % 3600) / 60
+        let seconds = secondsRemaining % 60
+        if hours > 0 {
+            return "refreshes in \(hours)h \(minutes)m"
+        } else if minutes > 0 {
+            return "refreshes in \(minutes)m \(seconds)s"
+        } else {
+            return "refreshes in \(seconds)s"
+        }
+    }
+
     // User preferences
     @AppStorage("checkIntervalSeconds") public var checkInterval: Double = 300 // 5 minutes
     @AppStorage("notificationsEnabled") public var notificationsEnabled: Bool = true
@@ -44,6 +61,7 @@ public final class StatusMonitor: ObservableObject {
             ServiceComponent(name: "Search", status: .unknown, detail: "Checking...")
         ]
         self.baseModels = defaultEcosystems.map { BaseModelStatus(name: $0, availability: .unverified, notice: "Checking...") }
+        self.secondsRemaining = Int(checkInterval)
         NotificationManager.shared.requestAuthorization()
         startPeriodicTimer()
         performCheck()
@@ -52,10 +70,21 @@ public final class StatusMonitor: ObservableObject {
     public func startPeriodicTimer() {
         refreshTimer?.invalidate()
         let interval = max(checkInterval, 30.0)
-        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+        secondsRemaining = Int(interval)
+
+        let t = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.addLog("⏰ Auto-refresh triggered (every \(Int(interval))s)")
-                self?.performCheck()
+                guard let self = self else { return }
+                if self.isChecking {
+                    return
+                }
+                if self.secondsRemaining > 1 {
+                    self.secondsRemaining -= 1
+                } else {
+                    self.secondsRemaining = Int(self.checkInterval)
+                    self.addLog("⏰ Auto-refresh triggered (every \(Int(self.checkInterval))s)")
+                    self.performCheck()
+                }
             }
         }
         RunLoop.main.add(t, forMode: .common)
@@ -65,6 +94,12 @@ public final class StatusMonitor: ObservableObject {
     public func updateInterval(_ newInterval: Double) {
         checkInterval = newInterval
         startPeriodicTimer()
+    }
+
+    public func manualRefresh() {
+        guard !isChecking else { return }
+        secondsRemaining = Int(checkInterval)
+        performCheck()
     }
 
     public func performCheck() {

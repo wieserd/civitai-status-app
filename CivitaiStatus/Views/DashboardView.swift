@@ -199,11 +199,34 @@ public struct DashboardView: View {
 
             // Footer / Actions
             HStack(spacing: 8) {
-                if let last = monitor.lastChecked {
-                    Text(last.formatted(date: .omitted, time: .standard))
-                        .font(.system(size: 10, design: .monospaced))
-                        .foregroundColor(.secondary)
+                // Interactive countdown button with refresh icon and green text
+                Button(action: {
+                    monitor.manualRefresh()
+                }) {
+                    HStack(spacing: 4) {
+                        if monitor.isChecking {
+                            ProgressView()
+                                .controlSize(.mini)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(.green)
+                        }
+
+                        Text(monitor.formattedRemainingTime)
+                            .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                            .foregroundColor(.green)
+                    }
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(Color.green.opacity(0.12))
+                    )
                 }
+                .buttonStyle(.plain)
+                .disabled(monitor.isChecking)
+                .help("Click to refresh immediately")
 
                 Spacer()
 
@@ -228,19 +251,6 @@ public struct DashboardView: View {
                 }
                 .buttonStyle(.plain)
                 .help("Open Civitai Status Page")
-
-                Button(action: { monitor.performCheck() }) {
-                    if monitor.isChecking {
-                        ProgressView()
-                            .controlSize(.mini)
-                    } else {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 11))
-                    }
-                }
-                .buttonStyle(.plain)
-                .disabled(monitor.isChecking)
-                .help("Refresh Now")
 
                 Button("Quit") {
                     NSApplication.shared.terminate(nil)
