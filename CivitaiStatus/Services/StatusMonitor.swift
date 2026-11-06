@@ -23,7 +23,7 @@ public final class StatusMonitor: ObservableObject {
 
     private var previousStatus: SystemHealth = .unknown
     private var previousUnavailableModels: Set<String> = []
-    private var timerTask: Task<Void, Never>?
+    private var refreshTimer: Timer?
     private let headlessChecker = HeadlessPageChecker()
 
     private let defaultEcosystems = [
@@ -50,17 +50,16 @@ public final class StatusMonitor: ObservableObject {
     }
 
     public func startPeriodicTimer() {
-        timerTask?.cancel()
-        timerTask = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: UInt64((self?.checkInterval ?? 300) * 1_000_000_000))
-                if !Task.isCancelled {
-                    await MainActor.run {
-                        self?.performCheck()
-                    }
-                }
+        refreshTimer?.invalidate()
+        let interval = max(checkInterval, 30.0)
+        let t = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                self?.addLog("⏰ Auto-refresh triggered (every \(Int(interval))s)")
+                self?.performCheck()
             }
         }
+        RunLoop.main.add(t, forMode: .common)
+        self.refreshTimer = t
     }
 
     public func updateInterval(_ newInterval: Double) {
